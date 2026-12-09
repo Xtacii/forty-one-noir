@@ -400,7 +400,11 @@
       : found.section.topicEn;
     document.getElementById("headerTopicTitle").textContent = topicDisplay;
 
-    audio.src = found.section.audioDataUrl || found.section.audio;
+    const rawAudio = found.section.audioDataUrl || found.section.audio;
+    audio.src =
+      !found.section.audioDataUrl && window.CLOUD_AUDIO_BASE && !/^(https?:|data:|blob:)/i.test(rawAudio)
+        ? window.CLOUD_AUDIO_BASE + rawAudio
+        : rawAudio;
     audio.load();
     applyPitchPreservation();
 

@@ -242,7 +242,13 @@
       </div>
 
       <div class="modal-body">
-        <div id="pwaInstallBox" class="install-method-box hidden" style="border-color:var(--accent);background:var(--accent-soft)">
+        <div class="install-method-box" style="border-color:var(--accent);background:var(--accent-soft)">
+          <h4>🤖 安卓手机终极方案：直接下载原生独立安装包 (.apk)</h4>
+          <p class="muted-text">如果手机浏览器提示 <code>This app is already installed / Could not open app</code>，直接点下方按钮下载<strong>独立原生安卓 App（仅 1.5MB，独立包名绝不与任何网页应用冲突）</strong>，下载后点击安装即可：</p>
+          <a class="dl-card-btn highlight-dl" href="https://xtacii.github.io/forty-one-noir/forty-one-noir.apk" download="四十一斧.apk" style="background:var(--accent);color:#fff;padding:11px 14px;font-size:14px">📥 立即下载安卓原生 App（四十一斧.apk）</a>
+        </div>
+
+        <div id="pwaInstallBox" class="install-method-box hidden">
           <h4>📲 检测到支持原生桌面安装</h4>
           <p class="muted-text">点击下方按钮即可把「四十一斧 · 暗黑剧场」作为独立全屏 App 安装到手机桌面：</p>
           <button class="btn-outline full-width" style="background:var(--accent);color:#fff" onclick="App.installPwaNow()">📲 一键安装到手机桌面</button>

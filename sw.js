@@ -1,4 +1,4 @@
-const SHELL_CACHE = "forty-one-noir-v2";
+const SHELL_CACHE = "forty-one-noir-v3";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
