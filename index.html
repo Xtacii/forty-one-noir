@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="四十一斧">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#be123c">
+  <title>四十一斧 · 暗黑剧场 — 怪物：丽兹·波顿的故事</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Left Sidebar (PC permanent / Mobile drawer) -->
+    <div id="sidebarBackdrop" class="backdrop hidden" onclick="App.closeSidebar()"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon">🎬</div>
+          <div>
+            <div class="brand-title">四十一斧 · 暗黑剧场</div>
+            <div class="brand-sub">Monster: Lizzie Borden · 全8集</div>
+          </div>
+        </div>
+        <button class="icon-btn mobile-only" onclick="App.closeSidebar()" aria-label="关闭目录">✕</button>
+      </div>
+
+      <div class="sidebar-tabs">
+        <button id="tabCourses" class="sidebar-tab active" onclick="App.switchSidebarTab('courses')">🎞️ 全8集剧目</button>
+        <button id="tabFavs" class="sidebar-tab" onclick="App.switchSidebarTab('favs')">⭐ 收藏台词 <span id="favCountBadge" class="badge">0</span></button>
+      </div>
+
+      <!-- Instant Dialogue Search across all 8 episodes -->
+      <div class="sidebar-search-box">
+        <input id="searchInput" type="search" class="search-input" placeholder="🔍 搜全剧英文台词 / 中文意思..." oninput="App.onSearchInput(this.value)">
+      </div>
+
+      <div id="courseListContainer" class="sidebar-scroll"></div>
+      <div id="favListContainer" class="sidebar-scroll hidden"></div>
+      <div id="searchListContainer" class="sidebar-scroll hidden"></div>
+
+      <div class="sidebar-footer">
+        <button class="btn-outline full-width" onclick="App.openMobileModal()">
+          📱 装到手机 / 导出离线版
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-stage">
+      <!-- Top Header -->
+      <header class="top-bar">
+        <div class="top-left">
+          <button class="icon-btn mobile-only" onclick="App.openSidebar()" aria-label="打开剧集目录">☰</button>
+          <div class="current-course-info" onclick="App.openSidebar()">
+            <div id="headerTestBadge" class="test-pill">第 1 集 · 第 1 幕</div>
+            <h1 id="headerTopicTitle" class="topic-title">加载中...</h1>
+          </div>
+        </div>
+
+        <!-- 3-Way Blind / Mask Mode Switcher -->
+        <div class="mask-switcher" role="tablist" aria-label="字幕显示模式">
+          <button id="maskBlind" class="mask-btn" onclick="App.setMaskMode('blind')" title="快捷键: 1">
+            <span>🙈</span><span class="mask-label">盲听</span>
+          </button>
+          <button id="maskEn" class="mask-btn" onclick="App.setMaskMode('en')" title="快捷键: 2">
+            <span>🇺🇸</span><span class="mask-label">英文</span>
+          </button>
+          <button id="maskBi" class="mask-btn active" onclick="App.setMaskMode('bilingual')" title="快捷键: 3">
+            <span>中英</span><span class="mask-label">双语</span>
+          </button>
+        </div>
+
+        <div class="top-right">
+          <button id="btnResetPeeks" class="chip-btn hidden" onclick="App.clearPeeks()" title="恢复所有临时偷看的台词遮罩">
+            🙈 恢复遮罩
+          </button>
+          <button id="btnSkipMeta" class="chip-btn active pc-only" onclick="App.toggleSkipMeta()" title="自动跳过背景插曲歌词、纯语气词和超过2秒的无声空镜">
+            ⚡ 跳过插曲与空镜
+          </button>
+          <button class="icon-btn" onclick="App.openMobileModal()" title="手机连接与离线打包">📱</button>
+          <button id="btnTheme" class="icon-btn" onclick="App.toggleTheme()" title="切换暗夜影院 / 暖白日间模式">☀️</button>
+        </div>
+      </header>
+
+      <!-- Sub-toolbar (Stats & Quick Toggles on Mobile/PC) -->
+      <div class="sub-bar">
+        <div class="sub-bar-left">
+          <span id="sentenceCounter" class="meta-stat">第 1 / -- 句</span>
+          <span class="dot-sep">·</span>
+          <label class="toggle-inline">
+            <input type="checkbox" id="chkSkipMetaMobile" checked onchange="App.toggleSkipMeta(this.checked)">
+            <span>跳过插曲歌词与无声空镜</span>
+          </label>
+          <span class="dot-sep pc-only">·</span>
+          <label class="toggle-inline pc-only">
+            <input type="checkbox" id="chkAutoScroll" checked onchange="App.toggleAutoScroll(this.checked)">
+            <span>自动跟随滚动</span>
+          </label>
+        </div>
+        <div class="sub-bar-right">
+          <button id="btnFollowNow" class="follow-pill hidden" onclick="App.scrollToActive(true)">🎯 回到当前台词</button>
+        </div>
+      </div>
+
+      <!-- Transcript Sentence Stream -->
+      <div id="sentenceStream" class="sentence-stream">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Voice Recording Comparison Bar (shown when user records their own shadowing) -->
+      <div id="recordBanner" class="record-banner hidden">
+        <div class="record-banner-inner">
+          <span id="recordStatusText" class="record-status">🎤 已录下你的跟读</span>
+          <div class="record-actions">
+            <button class="mini-btn" onclick="App.playMyRecording()">▶ 听我的录音</button>
+            <button class="mini-btn primary" onclick="App.compareOrigAndMine()">🔀 原声 → 我的对比</button>
+            <button class="mini-btn" onclick="App.closeRecordBanner()">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Shadowing Pause Countdown Banner -->
+      <div id="pauseBanner" class="pause-banner hidden">
+        <div class="pause-banner-inner">
+          <div class="pause-label">
+            <span class="pulse-dot"></span>
+            <span id="pauseStatusText">🎙️ 开口跟读留白 · 剩余 3.0s</span>
+          </div>
+          <div class="pause-actions">
+            <button class="mini-btn" onclick="App.extendPause(2)">+2秒</button>
+            <button class="mini-btn primary" onclick="App.skipPauseNow()">立即继续 ⏭</button>
+          </div>
+        </div>
+        <div class="pause-progress-track">
+          <div id="pauseProgressBar" class="pause-progress-bar"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Shadowing Rhythm Control Deck -->
+      <footer class="player-dock">
+        <!-- Audio Timeline Scrubber -->
+        <div class="timeline-row">
+          <span id="timeCurrent" class="time-label">00:00</span>
+          <input id="seekSlider" type="range" class="seek-slider" min="0" max="100" step="0.1" value="0">
+          <span id="timeTotal" class="time-label">00:00</span>
+        </div>
+
+        <div class="dock-main-row">
+          <!-- Rhythm Quick Controls -->
+          <div class="rhythm-pills">
+            <button id="pillSpeed" class="rhythm-pill" onclick="App.openRhythmSheet('speed')" title="不变调倍速 (快捷键 [ / ])">
+              🚀 <span id="lblSpeed">1.0x</span>
+            </button>
+            <button id="pillLoop" class="rhythm-pill" onclick="App.cycleLoopQuick()" title="单句循环模式 (快捷键 L)">
+              🔁 <span id="lblLoop">顺序连播</span>
+            </button>
+            <button id="pillPause" class="rhythm-pill" onclick="App.openRhythmSheet('pause')" title="每句播完自动停顿留白给你开口模仿台词">
+              🎙️ <span id="lblPause">不留白</span>
+            </button>
+          </div>
+
+          <!-- Transport Controls -->
+          <div class="transport-controls">
+            <button class="ctrl-btn" onclick="App.prevSentence()" title="上一句 (快捷键 ←)">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+              <span class="ctrl-hint">上一句</span>
+            </button>
+            <button class="ctrl-btn" onclick="App.replayCurrentSentence()" title="重听本句开头 (快捷键 R)">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+              <span class="ctrl-hint">重播本句</span>
+            </button>
+            <button id="btnPlayPause" class="play-fab" onclick="App.togglePlay()" title="播放 / 暂停 (快捷键 Space)">
+              <svg id="iconPlay" viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+              <svg id="iconPause" class="hidden" viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+            <button class="ctrl-btn" onclick="App.nextSentence()" title="下一句 (快捷键 →)">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="m6 18 8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              <span class="ctrl-hint">下一句</span>
+            </button>
+            <button id="btnPeekCurrent" class="ctrl-btn" onclick="App.peekActiveSentence()" title="临时偷看当前句字幕 (快捷键 V)">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+              <span class="ctrl-hint">偷看本句</span>
+            </button>
+            <button id="btnRecord" class="ctrl-btn" onclick="App.toggleVoiceRecord()" title="录下你的跟读并与原声对比 (快捷键 M)">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15a.998.998 0 0 0-.98-.85c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20H8v2h8v-2h-3v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
+              <span id="lblRecordHint" class="ctrl-hint">录音自测</span>
+            </button>
+          </div>
+
+          <!-- PC Keyboard Hint -->
+          <div class="pc-shortcuts pc-only">
+            <span><kbd>Space</kbd> 播/停</span>
+            <span><kbd>←</kbd><kbd>→</kbd> 切句</span>
+            <span><kbd>R</kbd> 重听</span>
+            <span><kbd>L</kbd> 循环</span>
+            <span><kbd>V</kbd> 偷看</span>
+            <span><kbd>M</kbd> 录音</span>
+            <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 遮罩</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Rhythm Settings Sheet / Popover -->
+  <div id="rhythmModal" class="modal-overlay hidden" onclick="if(event.target===this)App.closeRhythmSheet()">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <h3>🎛️ 美剧原声跟读节奏控制</h3>
+        <button class="icon-btn" onclick="App.closeRhythmSheet()">✕</button>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-label">🚀 播放倍速（不变调保真原声）</div>
+        <div class="option-grid" id="speedOptions"></div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-label">🔁 单句循环与精听遍数</div>
+        <div class="option-grid" id="loopOptions"></div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-label">🎙️ 句间自动留白停顿（每句对白播完自动停顿，留时间给你模仿语调）</div>
+        <div class="option-grid" id="pauseOptions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Install & Offline Export Modal -->
+  <div id="mobileModal" class="modal-overlay hidden" onclick="if(event.target===this)App.closeMobileModal()">
+    <div class="sheet-card wide-modal">
+      <div class="sheet-header">
+        <h3>📱 装到手机 & 离线随身练</h3>
+        <button class="icon-btn" onclick="App.closeMobileModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="pwaInstallBox" class="install-method-box hidden" style="border-color:var(--accent);background:var(--accent-soft)">
+          <h4>📲 检测到支持原生桌面安装</h4>
+          <p class="muted-text">点击下方按钮即可把「四十一斧 · 暗黑剧场」作为独立全屏 App 安装到手机桌面：</p>
+          <button class="btn-outline full-width" style="background:var(--accent);color:#fff" onclick="App.installPwaNow()">📲 一键安装到手机桌面</button>
+        </div>
+
+        <div class="install-method-box">
+          <h4>☁️ 方式一：专属云端剧场直连（推荐 · 无视网线与 VPN，关电脑 / 5G 随时练）</h4>
+          <p class="muted-text">已部署至你的专属云端地址，<strong>无需连同一 Wi-Fi、不受网线和 VPN 影响、电脑关机也能随时打开</strong>。直接用手机相机或浏览器扫下方二维码：</p>
+          <div class="qr-list-box">
+            <div class="qr-card">
+              <img src="icons/cloud_qr.png" alt="Cloud PWA QR Code">
+              <div class="qr-url"><a href="https://xtacii.github.io/forty-one-noir/" target="_blank" style="color:#be123c;text-decoration:none">https://xtacii.github.io/forty-one-noir/</a></div>
+            </div>
+          </div>
+          <div class="tip-callout">
+            <strong>💡 怎么装到手机桌面变独立全屏 App？</strong><br>
+            • <strong>iPhone (Safari)</strong>：扫码打开网址后，点底部中间「分享图标 ⬆️」→ 选择<strong>「添加到主屏幕」</strong>。<br>
+            • <strong>安卓 (Chrome / Edge / 系统浏览器)</strong>：扫码打开网址后，点右上角菜单「⋮」→ 选择<strong>「安装应用 / 添加到主屏幕」</strong>。
+          </div>
+        </div>
+
+        <div class="install-method-box">
+          <h4>📦 方式二：导出「单文件纯离线版 (.html)」发微信（无网飞行模式也能练）</h4>
+          <p class="muted-text">将<strong>美剧原声 MP3 + 中英双语字幕 + 播放器</strong>打包进<strong>单个 HTML 文件</strong>，通过微信「文件传输助手」或数据线发到手机即可断网打开：</p>
+          <div id="currentSceneExportBox" style="margin-bottom:10px"></div>
+          <div id="offlineDownloadList" class="offline-dl-grid"></div>
+        </div>
+
+        <div class="install-method-box">
+          <h4>🏠 备用：局域网地址 & 手动关联本地 MP3</h4>
+          <div id="qrListBox" class="qr-list-box"></div>
+          <label class="btn-outline inline-btn" style="margin-top:6px">
+            📂 选择本地 MP3 音频播放当前幕
+            <input type="file" accept="audio/*" style="display:none" onchange="App.loadManualAudioFile(this)">
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audioPlayer" preload="auto"></audio>
+  <audio id="recordPlayer" preload="auto"></audio>
+
+  <script src="data/courses.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

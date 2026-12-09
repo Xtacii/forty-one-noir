@@ -1,0 +1,33 @@
+{
+  "id": "./index.html",
+  "name": "四十一斧 · 暗黑剧场 — 丽兹·波顿美剧跟读",
+  "short_name": "四十一斧",
+  "description": "《怪物：丽兹·波顿的故事》全8集 · 中英双语盲听与美剧原声影子跟读剧场",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0d0a0c",
+  "theme_color": "#be123c",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
