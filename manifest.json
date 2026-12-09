@@ -1,9 +1,9 @@
 {
-  "id": "./index.html",
+  "id": "/forty-one-noir/pwa-v2",
   "name": "四十一斧 · 暗黑剧场 — 丽兹·波顿美剧跟读",
   "short_name": "四十一斧",
   "description": "《怪物：丽兹·波顿的故事》全8集 · 中英双语盲听与美剧原声影子跟读剧场",
-  "start_url": "./index.html",
+  "start_url": "./index.html?source=pwa",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",

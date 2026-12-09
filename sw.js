@@ -1,11 +1,11 @@
-const SHELL_CACHE = "forty-one-noir-v1";
+const SHELL_CACHE = "forty-one-noir-v2";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
   "./data/courses.js",
-  "./manifest.json",
+  "./manifest.json?v=2",
   "./icon.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
